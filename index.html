@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>手语手势</title>
+    <style>
+        :root {
+            --bg: gainsboro;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main {
+            padding: 16px;
+        }
+
+        #canvas-wrap {
+            width: 100%;
+            height: 80vh;
+            display: grid;
+            place-items: center;
+        }
+
+        aside {
+            background: var(--panel);
+            padding: 16px 18px 0;
+            border-top: 1px solid #1f2937;
+            overflow-y: auto;
+        }
+
+        h1 {
+            margin: 0 0 12px;
+            font-size: 18px;
+        }
+
+        h2 {
+            font-size: 14px;
+            margin: 8px 0;
+        }
+
+        .group {
+            border: 1px solid #1f2937;
+            border-radius: 8px;
+            padding: 10px;
+            margin-block: 1rem;
+            background: #fff;
+        }
+
+        .control {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .control label {
+            font-size: 12px;
+         
+        }
+
+        .control input[type="range"] {
+            width: 180px;
+        }
+
+        .control .val {
+            font-size: 12px;
+            min-width: 44px;
+            text-align: right;
+        }
+   
+        .btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+
+        .hidden {
+            display: none;
+        }
+
+        canvas {
+            border: 1px solid #1f2937;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+    <aside style="display: flex;   align-content: baseline; justify-content:space-between; gap: 1rem;">
+        <h1 style="margin: 0;">中国通用手语记号——手部模型</h1>
+        <div>
+            <button id="okSign">OK Sign</button>
+            <button id="victorySign">Victory Sign</button>
+            <button id="chineseSix">Chinese 6</button>
+        </div>
+    </aside>
+
+    <main>
+        <div id="canvas-wrap"></div>
+    </main>
+
+    <section style="padding: 1rem;">
+    <button id="toggleSliders">Show Sliders</button>
+    <div id="controlsWrap" class="hidden">
+        <div class="group">
+            <h2>Thumb</h2>
+            <div class="control">
+                <label for="thumbA1">Proximal flexion (yellow)</label>
+                <input id="thumbA1" type="range" min="-40" max="120" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="thumbA1Rad">Proximal radial (±60°)</label>
+                <input id="thumbA1Rad" type="range" min="-60" max="60" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="thumbA2">Middle (green)</label>
+                <input id="thumbA2" type="range" min="-90" max="0" step="1" value="0" />
+            </div>
+        </div>
+
+        <div class="group">
+            <h2>Index</h2>
+            <div class="control">
+                <label for="indexA1">Proximal flexion (yellow)</label>
+                <input id="indexA1" type="range" min="-30" max="95" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="indexA1Rad">Proximal radial (±30°)</label>
+                <input id="indexA1Rad" type="range" min="-30" max="30" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="indexA2">Middle (green)</label>
+                <input id="indexA2" type="range" min="-10" max="110" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="indexA3">Distal (blue)</label>
+                <input id="indexA3" type="range" min="-10" max="80" step="1" value="0" />
+            </div>
+        </div>
+
+        <div class="group">
+            <h2>Middle</h2>
+            <div class="control">
+                <label for="middleA1">Proximal flexion (yellow)</label>
+                <input id="middleA1" type="range" min="-30" max="95" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="middleA1Rad">Proximal radial (±30°)</label>
+                <input id="middleA1Rad" type="range" min="-30" max="30" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="middleA2">Middle (green)</label>
+                <input id="middleA2" type="range" min="-10" max="110" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="middleA3">Distal (blue)</label>
+                <input id="middleA3" type="range" min="-10" max="80" step="1" value="0" />
+            </div>
+        </div>
+
+        <div class="group">
+            <h2>Ring</h2>
+            <div class="control">
+                <label for="ringA1">Proximal flexion (yellow)</label>
+                <input id="ringA1" type="range" min="-30" max="95" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="ringA1Rad">Proximal radial (±30°)</label>
+                <input id="ringA1Rad" type="range" min="-30" max="30" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="ringA2">Middle (green)</label>
+                <input id="ringA2" type="range" min="-10" max="110" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="ringA3">Distal (blue)</label>
+                <input id="ringA3" type="range" min="-10" max="80" step="1" value="0" />
+            </div>
+        </div>
+
+        <div class="group">
+            <h2>Little</h2>
+            <div class="control">
+                <label for="littleA1">Proximal flexion (yellow)</label>
+                <input id="littleA1" type="range" min="-30" max="95" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="littleA1Rad">Proximal radial (±30°)</label>
+                <input id="littleA1Rad" type="range" min="-30" max="30" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="littleA2">Middle (green)</label>
+                <input id="littleA2" type="range" min="-10" max="110" step="1" value="0" />
+            </div>
+            <div class="control">
+                <label for="littleA3">Distal (blue)</label>
+                <input id="littleA3" type="range" min="-10" max="80" step="1" value="0" />
+            </div>
+        </div>
+
+        <div class="btns">
+            <button id="reset">Reset</button>
+        </div>
+    </div><!-- controlsWrap -->
+</section>
+
+
+    <script type="importmap">
+  {
+    "imports": {
+      "three": "https://unpkg.com/three@0.159.0/build/three.module.js",
+      "three/addons/": "https://unpkg.com/three@0.159.0/examples/jsm/"
+    }
+  }
+  </script>
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        const wrap = document.getElementById('canvas-wrap');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xffffff);
+
+        const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 2000);
+        camera.position.set(0, 150, 400);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        function resize() {
+            const w = wrap.clientWidth || 800;
+            const h = wrap.clientHeight || 600;
+            const aspect = w / h;
+            camera.aspect = aspect;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+        wrap.appendChild(renderer.domElement);
+        resize();
+        window.addEventListener('resize', resize);
+
+        const controls = new OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.target.set(0, 80, 0);
+        controls.update();
+
+        // Lights (subtle since lines don't need shading)
+        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+        const dir = new THREE.DirectionalLight(0xffffff, 0.4); dir.position.set(100, 200, 100); scene.add(dir);
+
+        // Helpers
+        const grid = new THREE.GridHelper(600, 20, 0x334155, 0x1f2937);
+        grid.position.y = -120;
+        grid.visible = false; // hide default floor
+        scene.add(grid);
+
+
+        // Squircle palm (outline, no fill)
+        function createSquircle(w, h, n = 4, seg = 128) {
+            const a = w / 2, b = h / 2;
+            const pts = [];
+            for (let i = 0; i <= seg; i++) {
+                const t = (i / seg) * Math.PI * 2;
+                const ct = Math.cos(t), st = Math.sin(t);
+                const x = a * Math.sign(ct || 1) * Math.pow(Math.abs(ct), 2 / n);
+                const y = b * Math.sign(st || 1) * Math.pow(Math.abs(st), 2 / n);
+                pts.push(new THREE.Vector3(x, y, 0));
+            }
+            const geom = new THREE.BufferGeometry().setFromPoints(pts);
+            const mat = new THREE.LineBasicMaterial({ color: 0x222222 });
+            return new THREE.LineLoop(geom, mat);
+        }
+        const palm = createSquircle(200, 160, 4, 160);
+        scene.add(palm);
+
+        // Finger builder
+        function makeSegment(len, color, radius = 6) {
+            const g = new THREE.Group();
+            const geom = new THREE.CylinderGeometry(radius, radius, len, 24);
+            const mat = new THREE.MeshStandardMaterial({ color });
+            const mesh = new THREE.Mesh(geom, mat);
+            // Anchor at joint: base at origin, length along +Y
+            mesh.position.y = len / 2;
+            g.add(mesh);
+            return g;
+        }
+
+        function makeFinger(baseX, baseY, lengths, colors, baseZRotDeg = 0, radii = [6, 5, 4]) {
+            const root = new THREE.Group();
+            root.position.set(baseX, baseY, 0);
+            root.rotation.z = THREE.MathUtils.degToRad(baseZRotDeg);
+
+            const r0 = radii[0] ?? 6;
+            const r1 = radii[1] ?? 5;
+            const r2 = radii[2] ?? 4;
+
+            const prox = makeSegment(lengths[0], colors[0], r0);
+            const mid = makeSegment(lengths[1], colors[1], r1);
+            const dist = lengths[2] ? makeSegment(lengths[2], colors[2], r2) : null;
+
+            // Chain hierarchy
+            root.add(prox);
+            mid.position.set(0, lengths[0], 0);
+            prox.add(mid);
+            if (dist) { dist.position.set(0, lengths[1], 0); mid.add(dist); }
+
+            return { root, joints: { prox, mid, dist } };
+        }
+
+        // Place fingers at top of palm
+        const topY = 80; // half palm height
+        const fingers = {
+            thumb: makeFinger(-80, 0, [53, 39], [0xffff00, 0x00ff00], -35, [7, 6]),
+            index: makeFinger(-40, topY, [70, 45, 35], [0xffff00, 0x00ff00, 0x0000ff], 0, [6, 5, 4]),
+            middle: makeFinger(0, topY, [80, 45, 35], [0xffff00, 0x00ff00, 0x0000ff], 0, [6, 5, 4]),
+            ring: makeFinger(40, topY, [65, 40, 30], [0xffff00, 0x00ff00, 0x0000ff], 0, [6, 5, 4]),
+            little: makeFinger(80, 75, [55, 35, 25], [0xffff00, 0x00ff00, 0x0000ff], 0, [5, 4, 3]),
+        };
+
+        Object.values(fingers).forEach(f => scene.add(f.root));
+
+        // UI hookup
+        const deg = THREE.MathUtils.degToRad;
+        function setupReadouts() {
+            document.querySelectorAll('input[type="range"]').forEach(el => {
+                const span = document.createElement('span');
+                span.className = 'val';
+                span.id = el.id + 'Val';
+                span.textContent = `${el.value}°`;
+                el.parentElement.appendChild(span);
+            });
+        }
+        function setJointAxis(id, target, axis) {
+            const el = document.getElementById(id);
+            const valEl = document.getElementById(id + 'Val');
+            const updateVal = (v) => { if (valEl) valEl.textContent = `${Math.round(Number(v))}°`; };
+            updateVal(el.value);
+            el.addEventListener('input', (e) => {
+                const v = Number(e.target.value);
+                target.rotation[axis] = deg(v);
+                updateVal(v);
+            });
+        }
+
+        setupReadouts();
+
+        // Thumb
+        setJointAxis('thumbA1', fingers.thumb.joints.prox, 'x');
+        setJointAxis('thumbA1Rad', fingers.thumb.joints.prox, 'z');
+        setJointAxis('thumbA2', fingers.thumb.joints.mid, 'x');
+
+        // Index
+        setJointAxis('indexA1', fingers.index.joints.prox, 'x');
+        setJointAxis('indexA1Rad', fingers.index.joints.prox, 'z');
+        setJointAxis('indexA2', fingers.index.joints.mid, 'x');
+        setJointAxis('indexA3', fingers.index.joints.dist, 'x');
+
+        // Middle
+        setJointAxis('middleA1', fingers.middle.joints.prox, 'x');
+        setJointAxis('middleA1Rad', fingers.middle.joints.prox, 'z');
+        setJointAxis('middleA2', fingers.middle.joints.mid, 'x');
+        setJointAxis('middleA3', fingers.middle.joints.dist, 'x');
+
+        // Ring
+        setJointAxis('ringA1', fingers.ring.joints.prox, 'x');
+        setJointAxis('ringA1Rad', fingers.ring.joints.prox, 'z');
+        setJointAxis('ringA2', fingers.ring.joints.mid, 'x');
+        setJointAxis('ringA3', fingers.ring.joints.dist, 'x');
+
+        // Little
+        setJointAxis('littleA1', fingers.little.joints.prox, 'x');
+        setJointAxis('littleA1Rad', fingers.little.joints.prox, 'z');
+        setJointAxis('littleA2', fingers.little.joints.mid, 'x');
+        setJointAxis('littleA3', fingers.little.joints.dist, 'x');
+
+        // Buttons
+        const resetBtn = document.getElementById('reset');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+                document.querySelectorAll('input[type="range"]').forEach((el) => {
+                    el.value = 0; el.dispatchEvent(new Event('input'));
+                });
+            });
+        }
+
+        const toggleSlidersBtn = document.getElementById('toggleSliders');
+        const controlsWrapEl = document.getElementById('controlsWrap');
+        if (toggleSlidersBtn && controlsWrapEl) {
+            // Ensure hidden by default
+            controlsWrapEl.classList.add('hidden');
+            toggleSlidersBtn.textContent = 'Show Sliders';
+            toggleSlidersBtn.addEventListener('click', () => {
+                const nowHidden = controlsWrapEl.classList.toggle('hidden');
+                toggleSlidersBtn.textContent = nowHidden ? 'Show Sliders' : 'Hide Sliders';
+            });
+        }
+
+        function easeInOutCubic(t) {
+            return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        }
+        let okAnimId = null;
+        function animateSliders(targets, duration = 800) {
+            const ids = Object.keys(targets);
+            const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+            const starts = {};
+            const ends = {};
+            els.forEach(el => { starts[el.id] = Number(el.value); ends[el.id] = Number(targets[el.id]); });
+            const t0 = performance.now();
+            if (okAnimId) cancelAnimationFrame(okAnimId);
+            function step(now) {
+                const t = Math.min(1, (now - t0) / duration);
+                const e = easeInOutCubic(t);
+                els.forEach(el => {
+                    const s = starts[el.id];
+                    const g = ends[el.id];
+                    const v = s + (g - s) * e;
+                    el.value = v;
+                    el.dispatchEvent(new Event('input'));
+                });
+                if (t < 1) { okAnimId = requestAnimationFrame(step); }
+                else {
+                    // Snap to final values
+                    els.forEach(el => { el.value = ends[el.id]; el.dispatchEvent(new Event('input')); });
+                    okAnimId = null;
+                }
+            }
+            okAnimId = requestAnimationFrame(step);
+        }
+        function poseOkSign() {
+            animateSliders({
+                // Thumb
+                thumbA1: 95, thumbA1Rad: 8, thumbA2: -25,
+                // Index
+                indexA1: 90, indexA1Rad: 20, indexA2: 40, indexA3: 40,
+                // Middle
+                middleA1: 5, middleA1Rad: -5, middleA2: 10, middleA3: 5,
+                // Ring
+                ringA1: 5, ringA1Rad: -5, ringA2: 15, ringA3: 10,
+                // Little
+                littleA1: 5, littleA1Rad: -10, littleA2: 20, littleA3: 10,
+            }, 900);
+        }
+        document.getElementById('okSign').addEventListener('click', poseOkSign);
+
+        function poseVictorySign() {
+            animateSliders({
+                // Thumb across the palm
+                thumbA1: 35, thumbA1Rad: -20, thumbA2: -5,
+                // Index extended and splayed outward
+                indexA1: 0, indexA1Rad: 15, indexA2: 0, indexA3: 0,
+                // Middle extended and splayed inward
+                middleA1: 0, middleA1Rad: -15, middleA2: 0, middleA3: 0,
+                // Ring curled down
+                ringA1: 75, ringA1Rad: -5, ringA2: 110, ringA3: 50,
+                // Little curled down
+                littleA1: 80, littleA1Rad: -10, littleA2: 110, littleA3: 55,
+            }, 900);
+        }
+        document.getElementById('victorySign').addEventListener('click', poseVictorySign);
+
+        function poseChineseSix() {
+            // Chinese number sign for 6 (shaka): thumb and little extended, others curled
+            animateSliders({
+                // Thumb extended and abducted
+                thumbA1: 60, thumbA1Rad: 60, thumbA2: 0,
+                // Index curled
+                indexA1: 75, indexA1Rad: 0, indexA2: 110, indexA3: 50,
+                // Middle curled
+                middleA1: 80, middleA1Rad: 0, middleA2: 110, middleA3: 55,
+                // Ring curled
+                ringA1: 75, ringA1Rad: 0, ringA2: 110, ringA3: 50,
+                // Little extended and abducted
+                littleA1: 60, littleA1Rad: -30, littleA2: 0, littleA3: 0,
+            }, 900);
+        }
+        document.getElementById('chineseSix').addEventListener('click', poseChineseSix);
+
+        // Animate
+        function animate() {
+            requestAnimationFrame(animate);
+            controls.update();
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+
+</html>
